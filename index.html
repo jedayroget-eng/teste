@@ -1,363 +1,213 @@
-<!DOCTYPE html>
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cedro Aventuras - Gestão Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Brinquedos Cloud</title>
     <style>
-        :root { --primary: #2d5a27; --secondary: #1b3022; --danger: #e74c3c; --bg: #f0f2f5; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; padding-bottom: 40px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #121212; padding: 10px; color: #333; }
         
-        #login-screen {
-            display: flex; justify-content: center; align-items: center; height: 100vh;
-            background: var(--primary); position: fixed; width: 100%; z-index: 2000;
-        }
-        .login-box { background: white; padding: 40px; border-radius: 15px; width: 320px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        .btn-entrar { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-
-        #app-screen { display: none; padding: 15px; }
-        header { background: white; padding: 15px 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .app-container { background: white; border: 2px solid #000; width: 100%; max-width: 600px; margin: auto; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
         
-        .panel { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .grid-veiculos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 15px; }
-        .v-btn { padding: 18px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .header { background: #000; color: #fff; text-align: center; padding: 15px; font-weight: bold; font-size: 1.1em; }
+        .investimento-banner { background: #d1d1d1; padding: 8px; text-align: center; font-size: 0.9em; font-weight: bold; border-bottom: 2px solid #000; }
+
+        .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f8f9fa; }
+        .card { border: 1.5px solid #000; padding: 10px; border-radius: 6px; text-align: center; display: flex; flex-direction: column; }
+        .card-title { font-size: 0.65em; color: #666; font-weight: bold; margin-bottom: 4px; }
+        .card-value { font-size: 1em; font-weight: bold; }
+        .full { grid-column: span 2; flex-direction: row; justify-content: space-between; align-items: center; }
+        .v-verde { background: #c6efce; color: #006100; }
+        .v-vermelho { background: #ffc7ce; color: #9c0006; }
+
+        .progress-section { grid-column: span 2; padding: 5px 0; }
+        .bar-container { background: #eee; border: 1px solid #000; height: 22px; border-radius: 11px; overflow: hidden; position: relative; margin-top: 5px; }
+        .bar-fill { background: #70ad47; height: 100%; width: 0%; transition: width 0.8s ease; }
+        .bar-text { position: absolute; width: 100%; text-align: center; font-size: 10px; font-weight: bold; line-height: 22px; top: 0; color: #000; }
+
+        .table-wrapper { overflow-x: auto; max-height: 350px; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+        table { border-collapse: collapse; width: 100%; min-width: 550px; font-size: 12px; }
+        th { background: #333; color: white; padding: 12px 5px; position: sticky; top: 0; z-index: 1; text-transform: uppercase; }
+        td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: center; }
         
-        .btn-branco { background: #95a5a6; color: black; }
-        .btn-vermelho { background: #c0392b; }
-        .btn-amarelo { background: #f1c40f; color: black; }
-        .btn-rosa { background: #e082ac; }
-        .btn-patinete { background: #34495e; }
+        .col-receita { background: #e2efda; font-weight: bold; color: #006100; }
+        .col-despesa { background: #fce4d6; color: #9c0006; }
+        .col-lucro { background: #fff2cc; font-weight: bold; }
+        
+        .btn-del { background: #ff4d4d; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
 
-        .time-controls { display: flex; gap: 8px; align-items: center; margin: 15px 0; }
-        .btn-time { background: #ddd; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 15px; }
-
-        .cards-area { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px; }
-        .card { background: white; padding: 20px; border-radius: 10px; border-left: 8px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative; }
-        .btn-card { padding: 15px 10px; border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; flex: 1; font-size: 16px; }
-
-        .card.expired { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1001; width: 350px; border: 5px solid var(--danger); box-shadow: 0 0 100px rgba(0,0,0,0.8); }
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; }
-
-        .history { margin-top: 30px; background: white; padding: 20px; border-radius: 12px; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 600px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-        .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .pago { background: #d4edda; color: #155724; }
-        .pendente { background: #f8d7da; color: #721c24; }
+        .footer-form { padding: 15px; background: #f0f0f0; display: flex; flex-direction: column; gap: 10px; }
+        .row-inputs { display: flex; gap: 8px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; }
+        input:focus { border-color: #27ae60; }
+        .btn-add { background: #27ae60; color: #fff; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-add:active { background: #1e8449; }
     </style>
 </head>
 <body>
 
-<div id="overlay" class="overlay"></div>
+<div class="app-container">
+    <div class="header">CONTROLE DE BRINQUEDOS (NUVEM)</div>
+    <div class="investimento-banner">INVESTIMENTO: R$ 9.800,00</div>
 
-<div id="login-screen">
-    <div class="login-box">
-        <h2 style="color: var(--primary); margin-top: 0;">🌲 Cedro Aventuras</h2>
-        <input type="text" id="user" placeholder="Usuário">
-        <input type="password" id="pass" placeholder="Senha">
-        <button class="btn-entrar" onclick="window.tentarLogin()">ACESSAR SISTEMA</button>
-    </div>
-</div>
-
-<div id="app-screen">
-    <header>
-        <div id="op-nome" style="font-weight: bold; color: var(--primary);">Operador: ---</div>
-        <div id="relogio" style="font-family: monospace; font-size: 18px;">00:00:00</div>
-        <button onclick="location.reload()">SAIR</button>
-    </header>
-
-    <div class="panel">
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <input type="text" id="nome-crianca" placeholder="Criança" style="flex: 1; margin: 0;">
-            <input type="text" id="nome-responsavel" placeholder="Responsável" style="flex: 1; margin: 0;">
-            <select id="pg-status" style="width: 200px; margin: 0;">
-                <option value="Não">PENDENTE</option>
-                <option value="Sim">PAGO</option>
-            </select>
+    <div class="summary">
+        <div class="card full v-verde">
+            <span class="card-title">TOTAL FATURADO</span>
+            <span id="resTotal" class="card-value">R$ 0,00</span>
         </div>
-
-        <div class="time-controls">
-            <button class="btn-time" onclick="window.setQuickTime(5)">5m</button>
-            <button class="btn-time" onclick="window.setQuickTime(10)">10m</button>
-            <button class="btn-time" onclick="window.setQuickTime(15)">15m</button>
-            <button class="btn-time" onclick="window.adjustMainTime(-1)">-1</button>
-            <input type="number" id="tempo-padrao" value="10" style="width: 80px; margin: 0; text-align: center; font-size: 18px;">
-            <button class="btn-time" onclick="window.adjustMainTime(1)">+1</button>
+        <div class="card">
+            <span class="card-title">MÉDIA DIÁRIA</span>
+            <span id="resMedia" class="card-value">R$ 0,00</span>
         </div>
-
-        <div class="grid-veiculos">
-            <button class="v-btn btn-branco" onclick="window.iniciar('Carrinho Branco')">🚗 C. Branco</button>
-            <button class="v-btn btn-vermelho" onclick="window.iniciar('Carrinho Vermelho')">🚗 C. Vermelho</button>
-            <button class="v-btn btn-amarelo" onclick="window.iniciar('Triciclo Amarelo')">🚲 T. Amarelo</button>
-            <button class="v-btn btn-branco" onclick="window.iniciar('Triciclo Branco')">🚲 T. Branco</button>
-            <button class="v-btn btn-rosa" onclick="window.iniciar('Triciclo Rosa')">🚲 T. Rosa</button>
-            <button class="v-btn btn-patinete" onclick="window.iniciar('Patinete')">🛴 Patinete</button>
+        <div class="card" id="cardLucro">
+            <span class="card-title">LUCRO LÍQUIDO</span>
+            <span id="resLucro" class="card-value">R$ 0,00</span>
+        </div>
+        <div class="progress-section">
+            <div class="card-title" style="text-align:center">PAGO DO INVESTIMENTO: <span id="txtPerc">0%</span></div>
+            <div class="bar-container">
+                <div id="barFill" class="bar-fill"></div>
+                <div class="bar-text" id="barText">Sincronizando dados...</div>
+            </div>
         </div>
     </div>
 
-    <div class="cards-area" id="container-cards"></div>
-
-    <div class="history">
-        <h3>📊 Histórico Consolidado de Hoje</h3>
-        <table id="tabela-hist">
+    <div class="table-wrapper">
+        <table>
             <thead>
                 <tr>
-                    <th>Veículo</th>
-                    <th>Criança</th>
-                    <th>Tempo</th>
-                    <th>Valor</th>
-                    <th>Status</th>
-                    <th>Operador</th>
+                    <th>Data</th>
+                    <th>Receita</th>
+                    <th>Descrição</th>
+                    <th>Despesa</th>
+                    <th>Lucro</th>
+                    <th>Ação</th>
                 </tr>
             </thead>
-            <tbody></tbody>
+            <tbody id="tabelaDados"></tbody>
         </table>
+    </div>
+
+    <div class="footer-form">
+        <div class="row-inputs">
+            <input type="date" id="inData">
+            <input type="number" id="inReceita" placeholder="Receita R$">
+        </div>
+        <div class="row-inputs">
+            <input type="text" id="inDesc" placeholder="Descrição despesa">
+            <input type="number" id="inGasto" placeholder="Gasto R$">
+        </div>
+        <button class="btn-add" id="btnSalvar">SALVAR NA NUVEM</button>
     </div>
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } 
+    from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
+    // Suas configurações do Firebase
     const firebaseConfig = {
-        apiKey: "AIzaSyD3WIeOM21IkcjytZ9-We7vJjOV-dYq2IA",
-        authDomain: "cedro-aventuras.firebaseapp.com",
-        projectId: "cedro-aventuras",
-        storageBucket: "cedro-aventuras.firebasestorage.app",
-        messagingSenderId: "750741113990",
-        appId: "1:750741113990:web:35783abcde7f8eb6f6d507",
-        measurementId: "G-3M3RY91ETM"
+        apiKey: "AIzaSyCZESY3y-cZpn6__RlccI_4KyJLZcM0iUY",
+        authDomain: "planilha-e6c18.firebaseapp.com",
+        projectId: "planilha-e6c18",
+        storageBucket: "planilha-e6c18.firebasestorage.app",
+        messagingSenderId: "692802542406",
+        appId: "1:692802542406:web:174d7898e6e5757a922347",
+        measurementId: "G-6D9DQSCFN1"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const colRef = collection(db, "lancamentos");
+    const INVESTIMENTO = 9800.00;
 
-    let alugueis = [];
-    let usuarioAtivo = "";
-    const contas = { "Jeday": "", "Cydinha": "1234", "Thallys": "1234" };
+    // Função Adicionar
+    document.getElementById('btnSalvar').addEventListener('click', async () => {
+        const dataInput = document.getElementById('inData').value;
+        const receita = parseFloat(document.getElementById('inReceita').value) || 0;
+        const gasto = parseFloat(document.getElementById('inGasto').value) || 0;
+        const desc = document.getElementById('inDesc').value || "-";
 
-    // --- FUNÇÃO DE IMPRESSÃO ---
-   // --- FUNÇÃO DE IMPRESSÃO ADEQUADA PARA 58MM ---
-    window.imprimirRecibo = (id) => {
-        const r = alugueis.find(x => x.id_firebase === id);
-        if (!r) return;
-
-        // Cálculo da hora de término
-        const [hora, minuto] = r.inicio.split(':');
-        const dataFim = new Date();
-        dataFim.setHours(parseInt(hora));
-        dataFim.setMinutes(parseInt(minuto) + r.minsIniciais);
-        const horaTermino = dataFim.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-
-        const janela = window.open('', '', 'width=300,height=600');
-        janela.document.write(`
-            <html>
-            <head>
-                <title>Recibo Cedro Aventuras</title>
-                <style>
-                    @page { margin: 0; }
-                    body { 
-                        font-family: 'Courier New', Courier, monospace; 
-                        width: 58mm; 
-                        margin: 0; 
-                        padding: 5px; 
-                        font-size: 16px; 
-                        color: #000;
-                    }
-                    .header { text-align: center; font-weight: bold; border-bottom: 1px dashed #000; margin-bottom: 8px; padding-bottom: 5px; }
-                    .item { margin: 4px 0; text-transform: uppercase; }
-                    .destaque { 
-                        font-size: 25px; 
-                        font-weight: bold; 
-                        display: block; 
-                        border: 1px solid #000; 
-                        padding: 3px; 
-                        text-align: center;
-                        margin-top: 5px;
-                    }
-                    .footer { text-align: center; margin-top: 10px; font-size: 10px; border-top: 1px dashed #000; padding-top: 5px; }
-                    @media print {
-                        .no-print { display: none; }
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="header">
-                    🌲 CEDRO AVENTURAS 🌲
-                </div>
-                
-                <div class="item">VEICULO: <strong>${r.veiculo}</strong></div>
-                
-                <div class="item">
-                    STATUS:
-                    <span class="destaque">${r.pago === 'Sim' ? 'PAGO' : 'NÃO PAGO'}</span>
-                </div>
-
-                <div class="item">VALOR: <strong>R$ ${r.minsIniciais},00</strong></div>
-                <div class="item">INICIO: <strong>${r.inicio}</strong></div>
-                <div class="item">TERMINO: <strong>${horaTermino}</strong></div>
-                
-                <div class="item" style="margin-top:5px;">CLIENTE: ${r.crianca}</div>
-
-                <div class="footer">
-                    Obrigado pela preferência!<br>
-                    ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
-                </div>
-
-                <script>
-                    window.onload = function() {
-                        window.print();
-                        // Aguarda 5 segundos antes de fechar a aba
-                        setTimeout(function() {
-                            window.close();
-                        }, 15000);
-                    }
-                <\/script>
-            </body>
-            </html>
-        `);
-        janela.document.close();
-    };
-
-    window.tentarLogin = () => {
-        const u = document.getElementById('user').value;
-        const p = document.getElementById('pass').value;
-        if (contas[u] === p) {
-            usuarioAtivo = u;
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('app-screen').style.display = 'block';
-            document.getElementById('op-nome').innerText = "Operador: " + u;
-        } else { alert("Acesso Negado!"); }
-    };
-
-    window.setQuickTime = (v) => document.getElementById('tempo-padrao').value = v;
-    window.adjustMainTime = (v) => {
-        let el = document.getElementById('tempo-padrao');
-        el.value = Math.max(1, parseInt(el.value) + v);
-    };
-
-    window.iniciar = async (veiculo) => {
-        const mins = parseInt(document.getElementById('tempo-padrao').value);
-        const agora = new Date();
-        const dados = {
-            veiculo,
-            crianca: document.getElementById('nome-crianca').value || "Cliente",
-            responsavel: document.getElementById('nome-responsavel').value || "N/A",
-            minsIniciais: mins,
-            segundosRestantes: mins * 60,
-            inicio: agora.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-            pago: document.getElementById('pg-status').value,
-            pausado: false,
-            expirado: false,
-            timestamp: Date.now()
-        };
-        await addDoc(collection(db, "ativos"), dados);
-        document.getElementById('nome-crianca').value = "";
-    };
-
-    window.finalizar = async (id) => {
-        const refAtivo = doc(db, "ativos", id);
-        const snap = await getDoc(refAtivo);
-        if (snap.exists()) {
-            const r = snap.data();
-            const minsRodados = Math.ceil(((r.minsIniciais * 60) - r.segundosRestantes) / 60);
-            await addDoc(collection(db, "historico"), {
-                veiculo: r.veiculo, crianca: r.crianca, tempo: Math.max(1, minsRodados),
-                pago: r.pago, operador: usuarioAtivo, data_fim: Date.now()
-            });
-            await deleteDoc(refAtivo);
-            document.getElementById('overlay').style.display = 'none';
+        if (!dataInput) {
+            alert("Selecione a data!");
+            return;
         }
-    };
 
-    window.ajustar = async (id, s) => {
-        const r = alugueis.find(x => x.id_firebase === id);
-        if(r) {
-            const novoTempo = Math.max(0, r.segundosRestantes + s);
-            await updateDoc(doc(db, "ativos", id), { 
-                segundosRestantes: novoTempo,
-                expirado: (novoTempo <= 0)
+        try {
+            await addDoc(colRef, {
+                data: dataInput,
+                receita,
+                gasto,
+                desc,
+                createdAt: Date.now()
             });
-        }
-    };
-
-    window.togglePausa = async (id, statusAtual) => {
-        const ref = doc(db, "ativos", id);
-        await updateDoc(ref, { pausado: !statusAtual });
-    };
-
-    onSnapshot(collection(db, "ativos"), (snap) => {
-        alugueis = snap.docs.map(d => ({ id_firebase: d.id, ...d.data() }));
-        renderizarCards();
-    });
-
-    onSnapshot(query(collection(db, "historico"), orderBy("data_fim", "desc")), (snap) => {
-        const tbody = document.querySelector("#tabela-hist tbody");
-        tbody.innerHTML = "";
-        snap.forEach(docSnap => {
-            const h = docSnap.data();
-            tbody.innerHTML += `<tr><td>${h.veiculo}</td><td>${h.crianca}</td><td>${h.tempo}m</td><td>R$ ${h.tempo},00</td><td><span class="badge ${h.pago === 'Sim' ? 'pago' : 'pendente'}">${h.pago === 'Sim' ? 'PAGO' : 'PENDENTE'}</span></td><td>${h.operador}</td></tr>`;
-        });
-    });
-
-    function renderizarCards() {
-        const container = document.getElementById('container-cards');
-        container.innerHTML = "";
-        let temExpirado = false;
-
-        alugueis.forEach(r => {
-            if(r.expirado) temExpirado = true;
-            const card = document.createElement('div');
-            card.className = `card ${r.expirado ? 'expired' : ''}`;
-            const min = Math.floor(r.segundosRestantes / 60);
-            const seg = (r.segundosRestantes % 60).toString().padStart(2, '0');
             
-            card.innerHTML = `
-                <div style="display:flex; justify-content:space-between">
-                    <b>${r.veiculo}</b>
-                    ${r.expirado ? `<b onclick="window.finalizar('${r.id_firebase}')" style="color:red; cursor:pointer;">[X] FECHAR</b>` : ''}
-                </div>
-                <div style="font-size:35px; font-weight:bold; margin:10px 0;" id="timer-${r.id_firebase}">
-                    ${min}:${seg}
-                </div>
-                <small>Criança: ${r.crianca}</small><br>
-                <div style="margin-top:15px; display:flex; gap:8px; flex-wrap: wrap;">
-                    <button class="btn-card" style="background:green;" onclick="window.ajustar('${r.id_firebase}', 60)">+1m</button>
-                    <button class="btn-card" style="background:orange;" onclick="window.ajustar('${r.id_firebase}', -60)">-1m</button>
-                    <button class="btn-card" style="background:blue;" onclick="window.togglePausa('${r.id_firebase}', ${r.pausado})">
-                        ${r.pausado ? '▶' : '⏸'}
-                    </button>
-                    <button class="btn-card" style="background:#444;" onclick="window.imprimirRecibo('${r.id_firebase}')">🖨️ RECIBO</button>
-                    <button class="btn-card" style="background:red;" onclick="window.finalizar('${r.id_firebase}')">FIM</button>
-                </div>
-            `;
-            container.appendChild(card);
-        });
-        document.getElementById('overlay').style.display = temExpirado ? 'block' : 'none';
-    }
+            document.getElementById('inReceita').value = "";
+            document.getElementById('inGasto').value = "";
+            document.getElementById('inDesc').value = "";
+        } catch (e) {
+            alert("Erro ao salvar: " + e.message);
+        }
+    });
 
-    setInterval(() => {
-        document.getElementById('relogio').innerText = new Date().toLocaleTimeString();
-        alugueis.forEach(async (r) => {
-            if (!r.pausado && r.segundosRestantes > 0) {
-                r.segundosRestantes--;
-                const timerEl = document.getElementById(`timer-${r.id_firebase}`);
-                if(timerEl) {
-                    const min = Math.floor(r.segundosRestantes / 60);
-                    const seg = (r.segundosRestantes % 60).toString().padStart(2, '0');
-                    timerEl.innerText = `${min}:${seg}`;
-                }
-                if (r.segundosRestantes <= 0) {
-                    await updateDoc(doc(db, "ativos", r.id_firebase), { segundosRestantes: 0, expirado: true });
-                    window.speechSynthesis.speak(new SpeechSynthesisUtterance("Tempo do " + r.veiculo + " acabou"));
-                }
-                if (r.segundosRestantes % 15 === 0) {
-                    updateDoc(doc(db, "ativos", r.id_firebase), { segundosRestantes: r.segundosRestantes });
-                }
-            }
+    // Função Excluir (tornada global para o botão funcionar)
+    window.excluirRegistro = async (id) => {
+        if(confirm("Tem certeza que deseja excluir?")) {
+            await deleteDoc(doc(db, "lancamentos", id));
+        }
+    };
+
+    // Escuta mudanças no banco em tempo real
+    const q = query(colRef, orderBy("data", "desc"));
+    onSnapshot(q, (snapshot) => {
+        let registros = [];
+        snapshot.forEach(doc => {
+            registros.push({ ...doc.data(), id: doc.id });
         });
-    }, 1000);
+        render(registros);
+    });
+
+    function render(registros) {
+        const corpo = document.getElementById('tabelaDados');
+        corpo.innerHTML = "";
+        let tRec = 0, tGas = 0;
+
+        registros.forEach(r => {
+            const lucro = r.receita - r.gasto;
+            tRec += r.receita;
+            tGas += r.gasto;
+
+            // Formata data de AAAA-MM-DD para DD/MM
+            const d = r.data.split('-');
+            const dataFmt = `${d[2]}/${d[1]}`;
+
+            corpo.innerHTML += `
+                <tr>
+                    <td>${dataFmt}</td>
+                    <td class="col-receita">R$ ${r.receita.toFixed(2)}</td>
+                    <td style="color:#666; font-style: italic;">${r.desc}</td>
+                    <td class="col-despesa">R$ ${r.gasto.toFixed(2)}</td>
+                    <td class="col-lucro">R$ ${lucro.toFixed(2)}</td>
+                    <td><button class="btn-del" onclick="excluirRegistro('${r.id}')">✕</button></td>
+                </tr>`;
+        });
+
+        const lucroTotal = tRec - tGas;
+        const media = registros.length > 0 ? tRec / registros.length : 0;
+        const perc = Math.max(0, Math.min(100, (lucroTotal / INVESTIMENTO) * 100));
+
+        document.getElementById('resTotal').innerText = `R$ ${tRec.toFixed(2)}`;
+        document.getElementById('resMedia').innerText = `R$ ${media.toFixed(2)}`;
+        document.getElementById('resLucro').innerText = `R$ ${lucroTotal.toFixed(2)}`;
+        document.getElementById('txtPerc').innerText = perc.toFixed(1) + "%";
+        document.getElementById('barFill').style.width = perc + "%";
+        document.getElementById('cardLucro').className = lucroTotal >= 0 ? 'card v-verde' : 'card v-vermelho';
+        
+        const dias = media > 0 ? Math.ceil((INVESTIMENTO - lucroTotal) / media) : '--';
+        document.getElementById('barText').innerText = lucroTotal >= INVESTIMENTO ? "INVESTIMENTO PAGO!" : `Faltam aprox. ${dias} dias`;
+    }
 </script>
 </body>
 </html>
