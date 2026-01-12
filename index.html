@@ -7,68 +7,74 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', sans-serif; background-color: #121212; padding: 10px; color: #333; }
-        
         .app-container { background: white; border: 2px solid #000; width: 100%; max-width: 600px; margin: auto; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        
-        .header { background: #000; color: #fff; text-align: center; padding: 15px; font-weight: bold; font-size: 1.1em; }
+        .header { background: #000; color: #fff; text-align: center; padding: 15px; font-weight: bold; text-transform: uppercase; }
         .investimento-banner { background: #d1d1d1; padding: 8px; text-align: center; font-size: 0.9em; font-weight: bold; border-bottom: 2px solid #000; }
-
+        
         .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: #f8f9fa; }
-        .card { border: 1.5px solid #000; padding: 10px; border-radius: 6px; text-align: center; display: flex; flex-direction: column; }
-        .card-title { font-size: 0.65em; color: #666; font-weight: bold; margin-bottom: 4px; }
-        .card-value { font-size: 1em; font-weight: bold; }
-        .full { grid-column: span 2; flex-direction: row; justify-content: space-between; align-items: center; }
+        .card { border: 1.5px solid #000; padding: 10px; border-radius: 6px; text-align: center; }
+        .card-title { font-size: 0.65em; color: #666; font-weight: bold; margin-bottom: 4px; text-transform: uppercase; }
+        .card-value { font-size: 1.1em; font-weight: bold; }
+        .full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+        
         .v-verde { background: #c6efce; color: #006100; }
-        .v-vermelho { background: #ffc7ce; color: #9c0006; }
+        .v-azul { background: #e8f4fd; color: #0056b3; }
+        .v-neutro { background: #eee; color: #555; }
+
+        .divisao-container { grid-column: span 2; display: flex; gap: 8px; margin-top: 5px; border-top: 1px dashed #ccc; padding-top: 10px; }
+        .card-split { flex: 1; border: 1px solid #000; padding: 8px; border-radius: 6px; text-align: center; }
 
         .progress-section { grid-column: span 2; padding: 5px 0; }
-        .bar-container { background: #eee; border: 1px solid #000; height: 22px; border-radius: 11px; overflow: hidden; position: relative; margin-top: 5px; }
+        .bar-container { background: #eee; border: 1px solid #000; height: 24px; border-radius: 12px; overflow: hidden; position: relative; margin-top: 5px; }
         .bar-fill { background: #70ad47; height: 100%; width: 0%; transition: width 0.8s ease; }
-        .bar-text { position: absolute; width: 100%; text-align: center; font-size: 10px; font-weight: bold; line-height: 22px; top: 0; color: #000; }
+        .bar-text { position: absolute; width: 100%; text-align: center; font-size: 11px; font-weight: bold; line-height: 24px; top: 0; color: #000; }
 
-        .table-wrapper { overflow-x: auto; max-height: 350px; border-top: 2px solid #000; border-bottom: 2px solid #000; }
-        table { border-collapse: collapse; width: 100%; min-width: 550px; font-size: 12px; }
-        th { background: #333; color: white; padding: 12px 5px; position: sticky; top: 0; z-index: 1; text-transform: uppercase; }
+        .table-wrapper { overflow-x: auto; max-height: 300px; border-top: 2px solid #000; }
+        table { border-collapse: collapse; width: 100%; min-width: 500px; font-size: 12px; }
+        th { background: #333; color: white; padding: 10px 5px; position: sticky; top: 0; z-index: 1; }
         td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: center; }
         
-        .col-receita { background: #e2efda; font-weight: bold; color: #006100; }
-        .col-despesa { background: #fce4d6; color: #9c0006; }
-        .col-lucro { background: #fff2cc; font-weight: bold; }
-        
-        .btn-del { background: #ff4d4d; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .editable { cursor: pointer; }
+        .editable:focus { background: #ffffcc; outline: none; }
 
-        .footer-form { padding: 15px; background: #f0f0f0; display: flex; flex-direction: column; gap: 10px; }
+        .footer-form { padding: 15px; background: #f0f0f0; display: flex; flex-direction: column; gap: 10px; border-top: 2px solid #000; }
         .row-inputs { display: flex; gap: 8px; }
-        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; }
-        input:focus { border-color: #27ae60; }
-        .btn-add { background: #27ae60; color: #fff; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; }
-        .btn-add:active { background: #1e8449; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-add { background: #27ae60; color: #fff; padding: 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        
+        .tag-retirada { font-size: 9px; display: block; font-weight: bold; margin-top: 2px; text-transform: uppercase; }
+        .tag-j { color: #0056b3; }
+        .tag-t { color: #c55a11; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <div class="header">CONTROLE DE BRINQUEDOS (NUVEM)</div>
-    <div class="investimento-banner">INVESTIMENTO: R$ 9.800,00</div>
+    <div class="header">Controle de Brinquedos</div>
+    <div class="investimento-banner">INVESTIMENTO TOTAL: R$ 7.862,40</div>
 
     <div class="summary">
         <div class="card full v-verde">
-            <span class="card-title">TOTAL FATURADO</span>
+            <span class="card-title">Faturamento Total</span>
             <span id="resTotal" class="card-value">R$ 0,00</span>
         </div>
-        <div class="card">
-            <span class="card-title">MÉDIA DIÁRIA</span>
-            <span id="resMedia" class="card-value">R$ 0,00</span>
-        </div>
-        <div class="card" id="cardLucro">
-            <span class="card-title">LUCRO LÍQUIDO</span>
-            <span id="resLucro" class="card-value">R$ 0,00</span>
-        </div>
+
         <div class="progress-section">
-            <div class="card-title" style="text-align:center">PAGO DO INVESTIMENTO: <span id="txtPerc">0%</span></div>
+            <div class="card-title" style="text-align:center">Amortização do Investimento: <span id="txtPerc">0%</span></div>
             <div class="bar-container">
                 <div id="barFill" class="bar-fill"></div>
-                <div class="bar-text" id="barText">Sincronizando dados...</div>
+                <div class="bar-text" id="barText">Calculando...</div>
+            </div>
+        </div>
+
+        <div class="divisao-container">
+            <div class="card-split v-azul">
+                <div class="card-title">Saldo Jeday (60%)</div>
+                <div id="resJeday" class="card-value">R$ 0,00</div>
+            </div>
+            <div class="card-split v-azul">
+                <div class="card-title">Saldo Thallys (40%)</div>
+                <div id="resThallys" class="card-value">R$ 0,00</div>
             </div>
         </div>
     </div>
@@ -79,9 +85,8 @@
                 <tr>
                     <th>Data</th>
                     <th>Receita</th>
-                    <th>Descrição</th>
-                    <th>Despesa</th>
-                    <th>Lucro</th>
+                    <th>Descrição / Tipo</th>
+                    <th>Saída</th>
                     <th>Ação</th>
                 </tr>
             </thead>
@@ -92,122 +97,128 @@
     <div class="footer-form">
         <div class="row-inputs">
             <input type="date" id="inData">
-            <input type="number" id="inReceita" placeholder="Receita R$">
+            <select id="inQuem">
+                <option value="">Lançamento Comum</option>
+                <option value="Jeday">Retirada Jeday</option>
+                <option value="Thallys">Retirada Thallys</option>
+            </select>
         </div>
         <div class="row-inputs">
-            <input type="text" id="inDesc" placeholder="Descrição despesa">
+            <input type="number" id="inReceita" placeholder="Receita R$">
             <input type="number" id="inGasto" placeholder="Gasto R$">
         </div>
+        <input type="text" id="inDesc" placeholder="Descrição (ex: Pilhas, Conserto...)">
         <button class="btn-add" id="btnSalvar">SALVAR NA NUVEM</button>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } 
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc } 
     from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-    // Suas configurações do Firebase
     const firebaseConfig = {
         apiKey: "AIzaSyCZESY3y-cZpn6__RlccI_4KyJLZcM0iUY",
         authDomain: "planilha-e6c18.firebaseapp.com",
         projectId: "planilha-e6c18",
         storageBucket: "planilha-e6c18.firebasestorage.app",
         messagingSenderId: "692802542406",
-        appId: "1:692802542406:web:174d7898e6e5757a922347",
-        measurementId: "G-6D9DQSCFN1"
+        appId: "1:692802542406:web:174d7898e6e5757a922347"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const colRef = collection(db, "lancamentos");
-    const INVESTIMENTO = 9800.00;
+    const INVESTIMENTO_BASE = 7862.40;
 
-    // Função Adicionar
+    // Salvar Registro
     document.getElementById('btnSalvar').addEventListener('click', async () => {
-        const dataInput = document.getElementById('inData').value;
+        const data = document.getElementById('inData').value;
         const receita = parseFloat(document.getElementById('inReceita').value) || 0;
         const gasto = parseFloat(document.getElementById('inGasto').value) || 0;
         const desc = document.getElementById('inDesc').value || "-";
+        const quem = document.getElementById('inQuem').value;
 
-        if (!dataInput) {
-            alert("Selecione a data!");
-            return;
-        }
+        if (!data) return alert("Por favor, selecione uma data.");
 
-        try {
-            await addDoc(colRef, {
-                data: dataInput,
-                receita,
-                gasto,
-                desc,
-                createdAt: Date.now()
-            });
-            
-            document.getElementById('inReceita').value = "";
-            document.getElementById('inGasto').value = "";
-            document.getElementById('inDesc').value = "";
-        } catch (e) {
-            alert("Erro ao salvar: " + e.message);
-        }
+        await addDoc(colRef, { data, receita, gasto, desc, quem, createdAt: Date.now() });
+        
+        document.getElementById('inReceita').value = "";
+        document.getElementById('inGasto').value = "";
+        document.getElementById('inDesc').value = "";
+        document.getElementById('inQuem').selectedIndex = 0;
     });
 
-    // Função Excluir (tornada global para o botão funcionar)
-    window.excluirRegistro = async (id) => {
-        if(confirm("Tem certeza que deseja excluir?")) {
-            await deleteDoc(doc(db, "lancamentos", id));
-        }
+    // Edição Direta
+    window.atualizarNuvem = async (id, campo, elemento) => {
+        let valor = elemento.innerText.replace('R$ ', '').trim();
+        if(campo === 'receita' || campo === 'gasto') valor = parseFloat(valor) || 0;
+        await updateDoc(doc(db, "lancamentos", id), { [campo]: valor });
     };
 
-    // Escuta mudanças no banco em tempo real
-    const q = query(colRef, orderBy("data", "desc"));
-    onSnapshot(q, (snapshot) => {
-        let registros = [];
-        snapshot.forEach(doc => {
-            registros.push({ ...doc.data(), id: doc.id });
-        });
-        render(registros);
-    });
+    window.excluirRegistro = async (id) => {
+        if(confirm("Deseja realmente apagar este registro?")) await deleteDoc(doc(db, "lancamentos", id));
+    };
 
-    function render(registros) {
+    // Escuta em Tempo Real
+    onSnapshot(query(colRef, orderBy("data", "desc")), (snapshot) => {
         const corpo = document.getElementById('tabelaDados');
         corpo.innerHTML = "";
-        let tRec = 0, tGas = 0;
+        
+        let somaReceitas = 0;
+        let somaGastosComuns = 0;
+        let retiradasJeday = 0;
+        let retiradasThallys = 0;
 
-        registros.forEach(r => {
-            const lucro = r.receita - r.gasto;
-            tRec += r.receita;
-            tGas += r.gasto;
+        snapshot.forEach(docSnap => {
+            const r = docSnap.data();
+            const id = docSnap.id;
+            
+            somaReceitas += r.receita;
+            if (r.quem === "Jeday") retiradasJeday += r.gasto;
+            else if (r.quem === "Thallys") retiradasThallys += r.gasto;
+            else somaGastosComuns += r.gasto;
 
-            // Formata data de AAAA-MM-DD para DD/MM
             const d = r.data.split('-');
-            const dataFmt = `${d[2]}/${d[1]}`;
+            const tag = r.quem ? `<span class="tag-retirada ${r.quem === 'Jeday' ? 'tag-j' : 'tag-t'}">RETIRADA: ${r.quem}</span>` : "";
 
             corpo.innerHTML += `
                 <tr>
-                    <td>${dataFmt}</td>
-                    <td class="col-receita">R$ ${r.receita.toFixed(2)}</td>
-                    <td style="color:#666; font-style: italic;">${r.desc}</td>
-                    <td class="col-despesa">R$ ${r.gasto.toFixed(2)}</td>
-                    <td class="col-lucro">R$ ${lucro.toFixed(2)}</td>
-                    <td><button class="btn-del" onclick="excluirRegistro('${r.id}')">✕</button></td>
+                    <td>${d[2]}/${d[1]}</td>
+                    <td class="editable" contenteditable="true" onblur="atualizarNuvem('${id}', 'receita', this)">R$ ${r.receita.toFixed(2)}</td>
+                    <td class="editable" contenteditable="true" onblur="atualizarNuvem('${id}', 'desc', this)">${r.desc}${tag}</td>
+                    <td class="editable" contenteditable="true" onblur="atualizarNuvem('${id}', 'gasto', this)">R$ ${r.gasto.toFixed(2)}</td>
+                    <td><button style="border:none; background:none; cursor:pointer" onclick="excluirRegistro('${id}')">✕</button></td>
                 </tr>`;
         });
 
-        const lucroTotal = tRec - tGas;
-        const media = registros.length > 0 ? tRec / registros.length : 0;
-        const perc = Math.max(0, Math.min(100, (lucroTotal / INVESTIMENTO) * 100));
-
-        document.getElementById('resTotal').innerText = `R$ ${tRec.toFixed(2)}`;
-        document.getElementById('resMedia').innerText = `R$ ${media.toFixed(2)}`;
-        document.getElementById('resLucro').innerText = `R$ ${lucroTotal.toFixed(2)}`;
-        document.getElementById('txtPerc').innerText = perc.toFixed(1) + "%";
-        document.getElementById('barFill').style.width = perc + "%";
-        document.getElementById('cardLucro').className = lucroTotal >= 0 ? 'card v-verde' : 'card v-vermelho';
+        // LÓGICA DE NEGÓCIO
+        const lucroDisponivelParaAmortizar = somaReceitas - somaGastosComuns;
         
-        const dias = media > 0 ? Math.ceil((INVESTIMENTO - lucroTotal) / media) : '--';
-        document.getElementById('barText').innerText = lucroTotal >= INVESTIMENTO ? "INVESTIMENTO PAGO!" : `Faltam aprox. ${dias} dias`;
-    }
+        // Quanto falta para pagar o investimento?
+        const saldoInvestimento = Math.max(0, INVESTIMENTO_BASE - lucroDisponivelParaAmortizar);
+        const pagoInvestimento = Math.min(INVESTIMENTO_BASE, lucroDisponivelParaAmortizar);
+        
+        // Só há lucro distribuível se o lucro operacional for maior que o investimento
+        const lucroExcedente = Math.max(0, lucroDisponivelParaAmortizar - INVESTIMENTO_BASE);
+
+        // Divisão 60/40 apenas sobre o excedente, menos o que cada um já retirou
+        const saldoFinalJeday = (lucroExcedente * 0.60) - retiradasJeday;
+        const saldoFinalThallys = (lucroExcedente * 0.40) - retiradasThallys;
+
+        const percProgresso = (pagoInvestimento / INVESTIMENTO_BASE) * 100;
+
+        // Atualiza UI
+        document.getElementById('resTotal').innerText = `R$ ${somaReceitas.toFixed(2)}`;
+        document.getElementById('resJeday').innerText = `R$ ${saldoFinalJeday.toFixed(2)}`;
+        document.getElementById('resThallys').innerText = `R$ ${saldoFinalThallys.toFixed(2)}`;
+        
+        document.getElementById('txtPerc').innerText = percProgresso.toFixed(1) + "%";
+        document.getElementById('barFill').style.width = percProgresso + "%";
+        document.getElementById('barText').innerText = saldoInvestimento <= 0 
+            ? "INVESTIMENTO PAGO!" 
+            : `Faltam R$ ${saldoInvestimento.toFixed(2)} para quitar`;
+    });
 </script>
 </body>
 </html>
