@@ -1,0 +1,442 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventuras Elétricas - Financeiro By JEDAY ROGET 2.0 </title>
+    <!-- Bibliotecas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #121212; padding: 10px; color: #333; }
+
+        .app-container { 
+            background: white; border: 2px solid #000; width: 100%; max-width: 800px; 
+            margin: auto; border-radius: 12px; overflow: hidden; display: flex; 
+            flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+        }
+
+        .header { 
+            background: #000; color: #fff; text-align: center; padding: 15px; 
+            font-weight: bold; text-transform: uppercase; display: flex; 
+            justify-content: space-between; align-items: center;
+        }
+
+        .status-badge {
+            background: #27ae60; color: white; padding: 4px 8px; 
+            border-radius: 4px; font-size: 0.7em;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: #f4f4f4;
+        }
+        .card { 
+            background: white; border: 1px solid #ddd; padding: 10px; 
+            border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .card-split { grid-column: span 1.5; } 
+        .card-label { font-size: 0.7em; color: #666; text-transform: uppercase; font-weight: bold; display: block; margin-bottom: 5px;}
+        .card-value { font-size: 1.1em; font-weight: 800; color: #000; }
+        .text-green { color: #198754; }
+        .text-blue { color: #0d6efd; }
+        .text-orange { color: #fd7e14; }
+
+        /* Exportação */
+        .export-area {
+            padding: 10px; background: #fff; border-bottom: 1px solid #eee;
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        }
+        .btn-export {
+            padding: 8px 12px; border: 1px solid #000; background: #fff; 
+            border-radius: 4px; cursor: pointer; font-size: 0.8em; font-weight: bold;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .btn-export:hover { background: #eee; }
+
+        /* Tabela */
+        .table-wrapper { overflow-x: auto; max-height: 400px; border-top: 2px solid #000; }
+        table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 13px; }
+        th { background: #333; color: white; padding: 12px 8px; position: sticky; top: 0; z-index: 10; text-align: left; }
+        td { padding: 10px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+
+        .date-group-header { background-color: #e9ecef; font-weight: bold; border-bottom: 2px solid #ced4da; }
+        .sub-row td { border-bottom: 1px dashed #eee; padding-left: 20px; color: #555; }
+        .editable { cursor: pointer; border-bottom: 1px dotted #999; }
+        .editable:focus { background: #ffffcc; outline: none; }
+
+        /* Form */
+        .footer-form { padding: 15px; background: #f0f0f0; display: flex; flex-direction: column; gap: 10px; border-top: 2px solid #000; }
+        .row-inputs { display: flex; gap: 8px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-add { background: #000; color: #fff; padding: 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; }
+
+        /* Tags */
+        .tag { font-size: 0.75em; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+        .tag-j { background: #cff4fc; color: #055160; }
+        .tag-t { background: #fff3cd; color: #664d03; }
+        .tag-common { background: #d1e7dd; color: #0f5132; }
+
+        @media (max-width: 600px) {
+            .dashboard { grid-template-columns: 1fr 1fr; }
+            .card-split { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <span>Aventuras Elétricas - CEDRO </span>
+        <span class="status-badge">INVESTIMENTO PAGO</span>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <span class="card-label">Hoje</span>
+            <span id="fatDiario" class="card-value text-green">R$ 0,00</span>
+        </div>
+        <div class="card">
+            <span class="card-label">Esta Semana</span>
+            <span id="fatSemanal" class="card-value text-green">R$ 0,00</span>
+        </div>
+        <div class="card">
+            <span class="card-label">Este Mês</span>
+            <span id="fatMensal" class="card-value text-green">R$ 0,00</span>
+        </div>
+
+        <div class="card card-split" style="border-left: 4px solid #0d6efd;">
+            <span class="card-label">Saldo Jeday (60%)</span>
+            <span id="resJeday" class="card-value text-blue">R$ 0,00</span>
+        </div>
+        <div class="card card-split" style="border-left: 4px solid #fd7e14;">
+            <span class="card-label">Saldo Thallys (40%)</span>
+            <span id="resThallys" class="card-value text-orange">R$ 0,00</span>
+        </div>
+    </div>
+
+    <div class="export-area">
+        <select id="filtroExport" style="width: auto; padding: 8px;">
+            <option value="anual">Últimos 12 Meses</option>
+            <option value="mensal">Mês Atual</option>
+            <option value="semanal">Semana Atual</option>
+            <option value="diario">Hoje</option>
+        </select>
+        <button class="btn-export" onclick="exportarPDF()"><i class="fas fa-file-pdf"></i> PDF Agrupado</button>
+        <button class="btn-export" onclick="exportarCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="tabelaPrincipal">
+            <thead>
+                <tr>
+                    <th style="width: 5%"></th>
+                    <th style="width: 45%">Descrição</th>
+                    <th style="width: 25%">Valor</th>
+                    <th style="width: 15%">Tipo</th>
+                    <th style="width: 10%">Ação</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaDados"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-form">
+        <div class="row-inputs">
+            <input type="date" id="inData">
+            <select id="inQuem">
+                <option value="">Entrada / Gasto Comum</option>
+                <option value="Jeday">Retirada Jeday</option>
+                <option value="Thallys">Retirada Thallys</option>
+            </select>
+        </div>
+        <div class="row-inputs">
+            <input type="number" id="inReceita" placeholder="Receita R$ (ex: Pix, Dinheiro)">
+            <input type="number" id="inGasto" placeholder="Gasto R$ (ex: Manutenção)">
+        </div>
+        <input type="text" id="inDesc" placeholder="Descrição (ex: Venda Pix, Pilhas, Almoço...)">
+        <button class="btn-add" id="btnSalvar">REGISTRAR LANÇAMENTO</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc } 
+    from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCZESY3y-cZpn6__RlccI_4KyJLZcM0iUY",
+        authDomain: "planilha-e6c18.firebaseapp.com",
+        projectId: "planilha-e6c18",
+        storageBucket: "planilha-e6c18.firebasestorage.app",
+        messagingSenderId: "692802542406",
+        appId: "1:692802542406:web:174d7898e6e5757a922347"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "lancamentos");
+
+    // Mantido apenas para cálculo correto do saldo histórico
+    const INVESTIMENTO_HISTORICO = 7862.40;
+
+    let todosDados = [];
+
+    // --- FUNÇÕES AUXILIARES ---
+    const hoje = new Date();
+    const inicioDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime();
+    const diaSemana = hoje.getDay(); 
+    const diff = hoje.getDate() - diaSemana; 
+    const inicioSemana = new Date(hoje.setDate(diff)); inicioSemana.setHours(0,0,0,0);
+    const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+
+    // --- SALVAR ---
+    document.getElementById('btnSalvar').addEventListener('click', async () => {
+        const dataStr = document.getElementById('inData').value;
+        const receita = parseFloat(document.getElementById('inReceita').value) || 0;
+        const gasto = parseFloat(document.getElementById('inGasto').value) || 0;
+        const desc = document.getElementById('inDesc').value || "-";
+        const quem = document.getElementById('inQuem').value;
+
+        if (!dataStr) return alert("Selecione uma data.");
+
+        const dataObj = new Date(dataStr);
+        const dataCorrigida = new Date(dataObj.valueOf() + dataObj.getTimezoneOffset() * 60000);
+        const dataIso = dataCorrigida.toISOString().split('T')[0];
+
+        await addDoc(colRef, { data: dataIso, receita, gasto, desc, quem, createdAt: Date.now() });
+
+        document.getElementById('inReceita').value = "";
+        document.getElementById('inGasto').value = "";
+        document.getElementById('inDesc').value = "";
+        document.getElementById('inQuem').selectedIndex = 0;
+    });
+
+    window.atualizarNuvem = async (id, campo, elemento) => {
+        let valor = elemento.innerText.replace('R$ ', '').trim();
+        if(campo === 'receita' || campo === 'gasto') valor = parseFloat(valor) || 0;
+        await updateDoc(doc(db, "lancamentos", id), { [campo]: valor });
+    };
+
+    window.excluirRegistro = async (id) => {
+        if(confirm("Apagar este registro?")) await deleteDoc(doc(db, "lancamentos", id));
+    };
+
+    // --- LISTENER ---
+    onSnapshot(query(colRef, orderBy("data", "desc")), (snapshot) => {
+        todosDados = [];
+        const corpo = document.getElementById('tabelaDados');
+        corpo.innerHTML = "";
+
+        let totalReceita = 0;
+        let totalGastoComum = 0;
+        let retiradasJeday = 0;
+        let retiradasThallys = 0;
+        let fatDia = 0, fatSem = 0, fatMes = 0;
+        const grupos = {};
+
+        snapshot.forEach(docSnap => {
+            const r = docSnap.data();
+            r.id = docSnap.id;
+            todosDados.push(r);
+
+            totalReceita += r.receita;
+            if (r.quem === "Jeday") retiradasJeday += r.gasto;
+            else if (r.quem === "Thallys") retiradasThallys += r.gasto;
+            else totalGastoComum += r.gasto;
+
+            const dataReg = new Date(r.data + "T00:00:00");
+            const timeReg = dataReg.getTime();
+
+            if (timeReg >= inicioDia) fatDia += r.receita;
+            if (timeReg >= inicioSemana.getTime()) fatSem += r.receita;
+            if (timeReg >= inicioMes) fatMes += r.receita;
+
+            if (!grupos[r.data]) grupos[r.data] = [];
+            grupos[r.data].push(r);
+        });
+
+        const datasOrdenadas = Object.keys(grupos).sort().reverse();
+
+        datasOrdenadas.forEach(dataKey => {
+            const itens = grupos[dataKey];
+            const [ano, mes, dia] = dataKey.split('-');
+            const dataFormatada = `${dia}/${mes}/${ano}`;
+
+            let totalDiaReceita = itens.reduce((acc, cur) => acc + cur.receita, 0);
+            let totalDiaGasto = itens.reduce((acc, cur) => acc + cur.gasto, 0);
+
+            corpo.innerHTML += `
+                <tr class="date-group-header">
+                    <td colspan="5">
+                        <i class="far fa-calendar-alt"></i> ${dataFormatada} 
+                        <span style="float:right; font-size:0.9em; font-weight:normal">
+                            Entrada: <b class="text-green">R$ ${totalDiaReceita.toFixed(2)}</b> | 
+                            Saída: <b class="text-orange">R$ ${totalDiaGasto.toFixed(2)}</b>
+                        </span>
+                    </td>
+                </tr>`;
+
+            itens.forEach(item => {
+                let classeValor = item.receita > 0 ? "text-green" : "text-orange";
+                let valorMostrado = item.receita > 0 ? item.receita : item.gasto;
+                let tipoLabel = item.receita > 0 ? `<span class="tag tag-common">Entrada</span>` : 
+                               (item.quem === "Jeday" ? `<span class="tag tag-j">Jeday</span>` : 
+                               (item.quem === "Thallys" ? `<span class="tag tag-t">Thallys</span>` : `<span class="tag" style="background:#eee">Gasto</span>`));
+
+                corpo.innerHTML += `
+                    <tr class="sub-row">
+                        <td></td>
+                        <td class="editable" contenteditable="true" onblur="atualizarNuvem('${item.id}', 'desc', this)">${item.desc}</td>
+                        <td class="editable" contenteditable="true" onblur="atualizarNuvem('${item.id}', '${item.receita > 0 ? 'receita' : 'gasto'}', this)">
+                            <span class="${classeValor}">R$ ${valorMostrado.toFixed(2)}</span>
+                        </td>
+                        <td>${tipoLabel}</td>
+                        <td><button style="border:none; background:none; cursor:pointer; color:red" onclick="excluirRegistro('${item.id}')"><i class="fas fa-trash"></i></button></td>
+                    </tr>`;
+            });
+        });
+
+        document.getElementById('fatDiario').innerText = `R$ ${fatDia.toFixed(2)}`;
+        document.getElementById('fatSemanal').innerText = `R$ ${fatSem.toFixed(2)}`;
+        document.getElementById('fatMensal').innerText = `R$ ${fatMes.toFixed(2)}`;
+
+        // CORREÇÃO DO SALDO: Subtrai o investimento histórico antes de dividir o lucro
+        const lucroOperacional = totalReceita - totalGastoComum;
+        const lucroParaDividir = Math.max(0, lucroOperacional - INVESTIMENTO_HISTORICO);
+
+        const saldoJeday = (lucroParaDividir * 0.60) - retiradasJeday;
+        const saldoThallys = (lucroParaDividir * 0.40) - retiradasThallys;
+
+        document.getElementById('resJeday').innerText = `R$ ${saldoJeday.toFixed(2)}`;
+        document.getElementById('resThallys').innerText = `R$ ${saldoThallys.toFixed(2)}`;
+    });
+
+    // --- EXPORTAÇÃO PDF AGRUPADO ---
+    window.filtrarDadosPorPeriodo = (periodo) => {
+        const agora = new Date();
+        let dataLimite = new Date();
+        if (periodo === 'diario') dataLimite = new Date(agora.setHours(0,0,0,0));
+        else if (periodo === 'semanal') {
+            const dia = agora.getDay();
+            const diff = agora.getDate() - dia + (dia == 0 ? -6:1); 
+            dataLimite = new Date(agora.setDate(diff)); dataLimite.setHours(0,0,0,0);
+        }
+        else if (periodo === 'mensal') dataLimite = new Date(agora.getFullYear(), agora.getMonth(), 1);
+        else if (periodo === 'anual') dataLimite = new Date(agora.setFullYear(agora.getFullYear() - 1));
+
+        return todosDados.filter(d => new Date(d.data + "T00:00:00") >= dataLimite);
+    };
+
+    window.exportarPDF = () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const periodo = document.getElementById('filtroExport').value;
+        const dados = window.filtrarDadosPorPeriodo(periodo);
+
+        // Agrupar dados para o PDF
+        const gruposPDF = {};
+        let totalPeriodoReceita = 0;
+        let totalPeriodoGasto = 0;
+
+        dados.forEach(r => {
+            if (!gruposPDF[r.data]) gruposPDF[r.data] = [];
+            gruposPDF[r.data].push(r);
+            totalPeriodoReceita += r.receita;
+            totalPeriodoGasto += r.gasto;
+        });
+
+        const bodyTable = [];
+        const datasOrd = Object.keys(gruposPDF).sort().reverse();
+
+        datasOrd.forEach(dt => {
+            const itens = gruposPDF[dt];
+            const [ano, mes, dia] = dt.split('-');
+
+            // Totais do dia
+            const totRec = itens.reduce((a, b) => a + b.receita, 0);
+            const totGas = itens.reduce((a, b) => a + b.gasto, 0);
+
+            // Linha de Cabeçalho (Cinza)
+            bodyTable.push([
+                { 
+                    content: `${dia}/${mes}/${ano} - Entrada: R$ ${totRec.toFixed(2)} | Saída: R$ ${totGas.toFixed(2)}`, 
+                    colSpan: 4, 
+                    styles: { fillColor: [220, 220, 220], fontStyle: 'bold', halign: 'left' } 
+                }
+            ]);
+
+            // Linhas de Itens
+            itens.forEach(i => {
+                const valor = i.receita > 0 ? `+ R$ ${i.receita.toFixed(2)}` : `- R$ ${i.gasto.toFixed(2)}`;
+                const tipo = i.quem || "Comum";
+                bodyTable.push(["", i.desc, valor, tipo]);
+            });
+        });
+
+        // LINHA DE TOTALIZADOR FINAL
+        const saldoPeriodo = totalPeriodoReceita - totalPeriodoGasto;
+        bodyTable.push([
+            { 
+                content: `TOTAL DO PERÍODO (${periodo.toUpperCase()})`, 
+                colSpan: 2, 
+                styles: { fillColor: [50, 50, 50], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'right' } 
+            },
+            { 
+                content: `Entrada: R$ ${totalPeriodoReceita.toFixed(2)}\nSaída: R$ ${totalPeriodoGasto.toFixed(2)}\nSaldo: R$ ${saldoPeriodo.toFixed(2)}`, 
+                colSpan: 2, 
+                styles: { fillColor: [50, 50, 50], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'right' } 
+            }
+        ]);
+
+        doc.text(`Relatório Financeiro - ${periodo.toUpperCase()}`, 14, 15);
+
+        doc.autoTable({
+            head: [['Data', 'Descrição', 'Valor', 'Tipo']],
+            body: bodyTable,
+            startY: 20,
+            theme: 'grid',
+            styles: { fontSize: 10, cellPadding: 2 },
+            columnStyles: { 
+                0: { cellWidth: 25, halign: 'center' }, 
+                1: { cellWidth: 'auto' },
+                2: { cellWidth: 35, halign: 'right' },
+                3: { cellWidth: 30, halign: 'center' }
+            }
+        });
+
+        doc.save(`relatorio_agrupado_${periodo}.pdf`);
+    };
+
+    window.exportarCSV = () => {
+        const periodo = document.getElementById('filtroExport').value;
+        const dados = window.filtrarDadosPorPeriodo(periodo);
+        let csv = "data:text/csv;charset=utf-8,Data,Descricao,Receita,Gasto,Tipo\n";
+
+        let totRec = 0;
+        let totGas = 0;
+
+        dados.forEach(d => {
+            csv += `${d.data},${d.desc},${d.receita},${d.gasto},${d.quem || "Comum"}\n`;
+            totRec += d.receita;
+            totGas += d.gasto;
+        });
+
+        // Linha final CSV
+        csv += `\nTOTAL PERIODO, ,${totRec.toFixed(2)},${totGas.toFixed(2)}, SALDO: ${(totRec - totGas).toFixed(2)}`;
+
+        const encodedUri = encodeURI(csv);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `relatorio_${periodo}.csv`);
+        document.body.appendChild(link);
+        link.click();
+    };
+</script>
+</body>
+</html>
+
